@@ -244,3 +244,7 @@ Multiple entry points exist to interact with the model.
 - [Machine-Learning Experts Delve Into 47,000 Papers on Coronavirus Family](https://www.wsj.com/articles/machine-learning-experts-delve-into-47-000-papers-on-coronavirus-family-11586338201)
 - [Data scientists assist medical researchers in the fight against COVID-19](https://cloud.google.com/blog/products/ai-machine-learning/how-kaggle-data-scientists-help-with-coronavirus)
 - [CORD-19 Kaggle Challenge Awards](https://www.kaggle.com/allen-institute-for-ai/CORD-19-research-challenge/discussion/161447)
+
+## Related MCP server
+
+- [PubMed Biomedical Literature MCP](https://mcpstamp.com/free-servers/pubmed-biomedical-literature-mcp/) lets AI agents search PubMed abstracts, MeSH terms, and article metadata with zero API keys.
