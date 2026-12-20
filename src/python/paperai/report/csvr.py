@@ -24,6 +24,11 @@ class CSV(Report):
         self.writer = None
 
     def cleanup(self, outfile):
+        # Close active CSV file handle
+        if self.csvout:
+            self.csvout.close()
+            self.csvout = None
+
         # Delete created master csv file
         os.remove(outfile)
 
