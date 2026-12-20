@@ -67,6 +67,17 @@ class TestColumn(unittest.TestCase):
         self.assertEqual(Column.duration("30 moons", "days"), None)
         self.assertEqual(Column.convert("30", "moons", "days"), "30")
 
+    def testDurationEdgeCases(self):
+        """
+        Test duration parsing with parenthetical notes, word numbers, whitespace, and casing
+        """
+
+        self.assertEqual(Column.duration("30 days (approx)", "days"), 30)
+        self.assertEqual(Column.duration(" 2 Months ", "days"), 60)
+        self.assertEqual(Column.duration("twenty days", "days"), 20)
+        self.assertEqual(Column.duration("twenty one days", "days"), 21)
+        self.assertEqual(Column.duration("(approx)", "days"), None)
+
     def testInteger(self):
         """
         Test parsing integers from strings.
@@ -75,6 +86,7 @@ class TestColumn(unittest.TestCase):
         self.assertEqual(Column.integer("Twenty Three"), "23")
         self.assertEqual(Column.integer("Two hundred and twelve"), "212")
         self.assertEqual(Column.integer("4,000,234"), "4000234")
+        self.assertEqual(Column.integer(" 4,000 "), "4000")
         self.assertEqual(Column.integer("23"), "23")
         self.assertEqual(Column.integer("30 days"), None)
 

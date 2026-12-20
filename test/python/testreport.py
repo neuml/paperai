@@ -2,9 +2,11 @@
 Report module tests
 """
 
+import io
 import unittest
 
 from paperai.report.execute import Execute
+from paperai.report.markdown import Markdown
 
 # pylint: disable=C0411
 from utils import Utils
@@ -22,6 +24,21 @@ class TestReport(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             Execute.run(Utils.PATH + "/report1.yml", 10, "invalid", Utils.PATH, None)
+
+    def testMarkdownNonStringValues(self):
+        """
+        Test markdown column escaping and row writing with numeric and None values
+        """
+
+        writer = Markdown.__new__(Markdown)
+        self.assertEqual(writer.column("a|b"), "a&#124;b")
+        self.assertEqual(writer.column(30.0), "30.0")
+        self.assertEqual(writer.column(0), "0")
+        self.assertEqual(writer.column(None), "")
+
+        output = io.StringIO()
+        writer.writeRow(output, [writer.column(30.0), writer.column(None), writer.column("a|b")])
+        self.assertEqual(output.getvalue(), "|30.0||a&#124;b|\n")
 
     def testReport1(self):
         """

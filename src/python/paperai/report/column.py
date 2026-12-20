@@ -27,7 +27,7 @@ class Column:
         """
 
         # Format text for numeric parsing
-        text = text.replace(",", "")
+        text = text.strip().replace(",", "")
         text = re.sub(r"(\d+)\s+(\d+)", r"\1\2", text)
 
         try:
@@ -95,19 +95,22 @@ class Column:
         except:
             pass
 
-        data = re.sub(r"\(.*?\)", "", text)
-        data = re.split(r"\s+|\-", data)
-        data = sorted(data)
+        data = re.sub(r"\(.*?\)", "", text).strip()
+        try:
+            data = Text2Digits().convert(data)
+        # pylint: disable=W0702
+        except:
+            pass
 
-        data[0] = Text2Digits().convert(data[0])
-        if len(data) > 1 and not data[1].endswith("s"):
-            data[1] = data[1] + "s"
-
-        if len(data) == 2 and (data[0].replace(".", "", 1).isdigit() and data[1] in (["days", "weeks", "months", "years"])):
+        data = [token for token in re.split(r"\s+|\-", data) if token]
+        if len(data) == 2:
             value, suffix = sorted(data)
-            value = float(value)
+            suffix = suffix.lower()
+            if not suffix.endswith("s"):
+                suffix = suffix + "s"
 
-            return Column.convert(value, suffix, dtype)
+            if value.replace(".", "", 1).isdigit() and suffix in ("days", "weeks", "months", "years"):
+                return Column.convert(float(value), suffix, dtype)
 
         return None
 

@@ -23,6 +23,9 @@ class TestQuery(unittest.TestCase):
         """
 
         self.assertEqual(Query.authors(None), None)
+        self.assertEqual(Query.authors("   "), None)
+        self.assertEqual(Query.authors("; Jane Doe"), None)
+        self.assertEqual(Query.authors(", John"), None)
         self.assertEqual(Query.date(None), None)
 
     def testDateFormats(self):

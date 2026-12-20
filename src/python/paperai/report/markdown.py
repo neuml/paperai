@@ -38,7 +38,7 @@ class Markdown(Report):
         """
 
         # Escape |
-        return value.replace("|", "&#124;") if value else value
+        return str(value).replace("|", "&#124;") if value is not None else ""
 
     def write(self, output, line):
         """
@@ -114,7 +114,7 @@ class Markdown(Report):
         return {name: self.column(value) for name, value in row.items()}
 
     def writeRow(self, output, row):
-        self.write(output, f"|{'|'.join(row)}|")
+        self.write(output, f"|{'|'.join(str(x) if x is not None else '' for x in row)}|")
 
     def separator(self, output):
         # Write section separator

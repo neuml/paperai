@@ -153,13 +153,16 @@ class Query:
         """
 
         if authors:
-            authors = authors.split("; ")[0]
+            authors = authors.split("; ")[0].strip()
+            if not authors:
+                return None
+
             if "," in authors:
-                authors = authors.split(",")[0]
+                authors = authors.split(",")[0].strip()
             else:
                 authors = authors.split()[-1]
 
-            return f"{authors} et al"
+            return f"{authors} et al" if authors else None
 
         return None
 
