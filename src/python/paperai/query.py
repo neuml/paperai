@@ -52,22 +52,30 @@ class Query:
         query = Tokenizer.tokenize(query) if embeddings.isweighted() else query
 
         # Retrieve topn * 5 to account for duplicate matches
+        hits = []
         for result in embeddings.search(query, topn * 5):
             uid, score = (result["id"], result["score"]) if isinstance(result, dict) else result
-
             if score >= threshold:
-                cur.execute("SELECT Article, Text FROM sections WHERE id = ?", [uid])
+                hits.append((uid, score))
 
-                # Get matching row
-                sid, text = cur.fetchone()
-
-                # Add result if:
-                #   - all required tokens are present or there are not required tokens AND
-                #   - all prohibited tokens are not present or there are not prohibited tokens
+        # Resolve sections in batches below SQLite's host parameter limit.
+        # Join by ID but return positions so repeated hits retain their rank and
+        # original ID type. Deleted sections drop out of the inner join.
+        batchsize = 500
+        for offset in range(0, len(hits), batchsize):
+            batch = hits[offset : offset + batchsize]
+            rows = ",".join(f"({i}, ?)" for i in range(len(batch)))
+            cur.execute(
+                f"WITH hits(position, uid) AS (VALUES {rows}) "
+                "SELECT hits.position, sections.Article, sections.Text FROM hits "
+                "JOIN sections ON sections.id = hits.uid ORDER BY hits.position",
+                [uid for uid, _ in batch],
+            )
+            for position, sid, text in cur:
                 if (not must or all(token.lower() in text.lower() for token in must)) and (
                     not mnot or all(token.lower() not in text.lower() for token in mnot)
                 ):
-                    # Save result
+                    uid, score = batch[position]
                     results.append((uid, score, sid, text))
 
         return results
